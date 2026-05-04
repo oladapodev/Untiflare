@@ -1,0 +1,40 @@
+{
+  "name": "hono-cf",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run dev:web",
+    "dev:api": "wrangler dev --port 8787",
+    "dev:web": "bun run --cwd web dev --host 0.0.0.0 --port 5173",
+    "predev:web": "bun install --cwd web",
+    "dev:web:deps": "bun install --cwd web",
+    "dev:all": "bunx concurrently \"bun run dev:api\" \"bun run dev:web\"",
+    "dev:stop": "pkill -f 'wrangler dev' || true",
+    "api:generate:schema": "bun run docs",
+    "api:generate:types": "openapi-typescript ./schema.json --output ./web/src/api/contracts.ts",
+    "api:generate:client": "bun run api:generate:schema && bun run api:generate:types",
+    "api:generate": "bun run api:generate:client",
+    "test": "bun test",
+    "test:api": "bun test src/index.test.ts",
+    "build": "bun run build:api && bun run build:web",
+    "build:api": "wrangler deploy --dry-run --outdir=dist",
+    "build:web": "bun run --cwd web build",
+    "lint": "bun run lint:root && bun run lint:web",
+    "lint:root": "bunx tsc --noEmit",
+    "lint:web": "bun run --cwd web lint",
+    "typecheck": "bun run typecheck:root && bun run typecheck:web",
+    "typecheck:root": "bunx tsc --noEmit",
+    "typecheck:web": "bun run --cwd web typecheck",
+    "docs": "bunx chanfana",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+  },
+  "dependencies": {
+    "chanfana": "^3.0.2",
+    "hono": "^4.12.16"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "openapi-typescript": "^7.10.1",
+    "wrangler": "^4.17.0",
+    "zod": "^4.4.2"
+  }
+}
